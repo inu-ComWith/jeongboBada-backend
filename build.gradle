@@ -27,6 +27,9 @@ dependencies {
 	// 비밀번호 찾기 / 이메일 변경 인증코드 메일 발송 (SMTP)
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
 
+	// 서버 상태 확인 (/actuator/health). 배포 플랫폼의 헬스 체크와 CI 기동 스모크가 쓴다. 웹으로는 health만 열린다(기본값)
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
 	// API 문서 (Swagger UI + OpenAPI 3). 컨트롤러가 늘어날 때마다 명세가 자동 축적되도록 미리 붙여둔다.
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
 

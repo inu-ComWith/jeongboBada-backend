@@ -79,6 +79,8 @@ services:
       AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
       # application.yml.example의 springdoc.swagger-ui.persist-authorization과 동일 (Swagger Authorize 토큰 유지)
       SPRINGDOC_SWAGGER_UI_PERSIST_AUTHORIZATION: "true"
+      # application.yml.example의 management.health.mail.enabled와 동일 (메일 설정이 비어도 health는 UP)
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
     ports:
       - "8080:8080"
 

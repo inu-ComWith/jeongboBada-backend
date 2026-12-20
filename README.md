@@ -66,6 +66,16 @@ openssl rand -base64 48
 http://localhost:8080/swagger-ui/index.html
 ```
 
+### 6. 서버 상태 확인
+
+DB 연결까지 정상이면 `{"status":"UP"}`을 돌려줍니다. 배포 플랫폼의 헬스 체크 주소로 이 경로를 씁니다.
+
+```
+http://localhost:8080/actuator/health
+```
+
+웹으로는 `health`만 열려 있습니다. `env`, `heapdump` 같은 엔드포인트는 설정값과 메모리 내용이 드러나므로 열지 않습니다.
+
 ## 프로젝트 구조
 
 패키지는 계층(controller/service/...)이 아니라 **도메인(기능) 단위**로 나눕니다.
