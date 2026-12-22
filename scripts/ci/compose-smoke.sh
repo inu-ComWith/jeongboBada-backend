@@ -41,7 +41,8 @@ docker compose up -d --build
 
 echo "▶ backend 기동 대기 (최대 ${TIMEOUT_SECONDS}초)"
 deadline=$((SECONDS + TIMEOUT_SECONDS))
-until curl -sf -o /dev/null "$BASE_URL/v3/api-docs"; do
+# health는 DB 연결까지 확인하고 UP일 때만 200을 준다
+until curl -sf -o /dev/null "$BASE_URL/actuator/health"; do
   # 설정 누락 등으로 컨테이너가 죽었으면 기다리지 않고 바로 실패.
   # docker-compose.yml에 restart: unless-stopped가 있어서, 죽은 backend는 exited가 아니라 restarting으로 보인다.
   state=$(docker compose ps -a --format '{{.State}}' backend 2>/dev/null || true)

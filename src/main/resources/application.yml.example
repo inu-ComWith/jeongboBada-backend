@@ -78,3 +78,9 @@ springdoc:
   swagger-ui:
     # Authorize 버튼에 넣은 토큰을 새로고침해도 유지 (매번 다시 넣는 거 방지)
     persist-authorization: true
+
+management:
+  health:
+    mail:
+      # 메일 설정이 비어 있어도 서버는 정상이라(메일 발송만 실패) SMTP 연결 여부를 health 상태에 넣지 않는다
+      enabled: false
