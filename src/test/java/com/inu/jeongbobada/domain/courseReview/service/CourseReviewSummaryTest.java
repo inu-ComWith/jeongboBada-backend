@@ -116,6 +116,16 @@ class CourseReviewSummaryTest {
         assertThat(result.quizFrequency()).isEqualTo(Frequency.LOW);
     }
 
+    @Test
+    void 네_출결_방식이_모두_동률이면_기타를_반환한다() {
+        stubExistingCourseAndProfessor();
+        var samples = List.of(defaultReview(Attendance.NONE), defaultReview(Attendance.ELECTRONIC),
+            defaultReview(Attendance.ROLL_CALL), defaultReview(Attendance.OTHER));
+        when(reviews.findAllByCourse_CourseIdAndProfessor_ProfessorId(1L, 2L)).thenReturn(samples);
+
+        assertThat(service.getReviewSummary(1L, 2L).attendance()).isEqualTo(Attendance.OTHER);
+    }
+
     private void stubExistingCourseAndProfessor() {
         when(courses.existsById(1L)).thenReturn(true);
         when(professors.existsById(2L)).thenReturn(true);

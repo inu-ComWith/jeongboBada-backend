@@ -24,6 +24,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -145,9 +146,10 @@ class CourseReviewCreateIntegrationTest {
         additionalStudentIds.clear();
     }
 
-    @Test
-    void 강의평을_작성한다() throws Exception {
-        createReview(login(), VALID_BODY.formatted(professor.getProfessorId()))
+    @ParameterizedTest
+    @ValueSource(strings = {"NONE", "ELECTRONIC", "ROLL_CALL", "OTHER"})
+    void 출결_방식별로_강의평을_작성한다(String attendance) throws Exception {
+        createReview(login(), VALID_BODY.formatted(professor.getProfessorId()).replace("ELECTRONIC", attendance))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.success").value(true));
 
@@ -156,6 +158,14 @@ class CourseReviewCreateIntegrationTest {
             .getFirst();
         assertThat(review.getAcademicYear()).isEqualTo(AcademicYear.YEAR_2026);
         assertThat(review.getSemester()).isEqualTo(Semester.FIRST);
+        assertThat(review.getAttendance().name()).isEqualTo(attendance);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ASSIGNMENT_OR_QUIZ", "ONLINE_RECORD", "MULTIPLE"})
+    void 제거된_출결_방식이면_400(String attendance) throws Exception {
+        createReview(login(), VALID_BODY.formatted(professor.getProfessorId()).replace("ELECTRONIC", attendance))
+            .andExpect(status().isBadRequest());
     }
 
     @ParameterizedTest

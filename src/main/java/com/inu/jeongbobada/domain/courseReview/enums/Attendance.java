@@ -4,7 +4,5 @@ public enum Attendance {
     NONE,
     ELECTRONIC,
     ROLL_CALL,
-    ASSIGNMENT_OR_QUIZ,
-    ONLINE_RECORD,
-    MULTIPLE
+    OTHER
 }

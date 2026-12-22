@@ -34,7 +34,7 @@ ALTER TABLE course_review
 
 ALTER TABLE course_review
     ADD CONSTRAINT course_review_attendance_check
-        CHECK (attendance IN ('NONE', 'ELECTRONIC', 'ROLL_CALL', 'ASSIGNMENT_OR_QUIZ', 'ONLINE_RECORD', 'MULTIPLE')),
+        CHECK (attendance IN ('NONE', 'ELECTRONIC', 'ROLL_CALL', 'OTHER')),
     ADD CONSTRAINT course_review_exam_count_check
         CHECK (exam_count IN ('ZERO', 'ONE', 'TWO', 'THREE_OR_MORE')),
     ADD CONSTRAINT course_review_group_activity_check
