@@ -202,16 +202,16 @@ public class CourseReviewService {
             reviews.size(),
             true,
             SUMMARY_MIN_REVIEW_COUNT,
-            ratingAverage,
-            gradingAverage,
+            roundToOneDecimal(ratingAverage),
+            roundToOneDecimal(gradingAverage),
             gradingTypeFromScore(gradingAverage),
-            groupActivityAverage,
+            roundToOneDecimal(groupActivityAverage),
             groupActivityFromScore(groupActivityAverage),
-            examCountAverage,
+            roundToOneDecimal(examCountAverage),
             examCountFromScore(examCountAverage),
-            assignmentAverage,
+            roundToOneDecimal(assignmentAverage),
             frequencyFromScore(assignmentAverage),
-            quizAverage,
+            roundToOneDecimal(quizAverage),
             frequencyFromScore(quizAverage),
             attendanceMode(reviews)
         );
@@ -238,7 +238,11 @@ public class CourseReviewService {
     }
 
     private static double average(List<CourseReview> reviews, ToIntFunction<CourseReview> score) {
-        double value = reviews.stream().mapToInt(score).average().orElse(0.0);
+        return reviews.stream().mapToInt(score).average().orElse(0.0);
+    }
+
+    // 라벨 경계가 바뀌지 않도록 응답에 표시할 숫자만 반올림한다.
+    private static double roundToOneDecimal(double value) {
         return Math.round(value * 10.0) / 10.0;
     }
 

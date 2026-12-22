@@ -15,6 +15,7 @@ import com.inu.jeongbobada.domain.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -87,6 +88,32 @@ class CourseReviewSummaryTest {
 
         assertThat(service.getReviewSummary(1L, 2L).attendance())
             .isEqualTo(Attendance.ELECTRONIC);
+    }
+
+    @Test
+    void 표시_평균이_1점5여도_실제_평균이_1점45이면_1단계로_분류한다() {
+        stubExistingCourseAndProfessor();
+        var low = review(Rating.ONE, GradingType.VERY_STRICT, GroupActivity.SOMETIMES,
+            ExamCount.ONE, Frequency.LOW, Frequency.LOW, Attendance.ELECTRONIC);
+        var high = review(Rating.TWO, GradingType.STRICT, GroupActivity.ALWAYS,
+            ExamCount.TWO, Frequency.NORMAL, Frequency.NORMAL, Attendance.ELECTRONIC);
+        // (11 × 1 + 9 × 2) / 20 = 1.45
+        var samples = IntStream.range(0, 20).mapToObj(i -> i < 11 ? low : high).toList();
+        when(reviews.findAllByCourse_CourseIdAndProfessor_ProfessorId(1L, 2L)).thenReturn(samples);
+
+        var result = service.getReviewSummary(1L, 2L);
+
+        assertThat(result.averageRating()).isEqualTo(1.5);
+        assertThat(result.gradingTypeAverage()).isEqualTo(1.5);
+        assertThat(result.groupActivityAverage()).isEqualTo(1.5);
+        assertThat(result.examCountAverage()).isEqualTo(1.5);
+        assertThat(result.assignmentFrequencyAverage()).isEqualTo(1.5);
+        assertThat(result.quizFrequencyAverage()).isEqualTo(1.5);
+        assertThat(result.gradingType()).isEqualTo(GradingType.VERY_STRICT);
+        assertThat(result.groupActivity()).isEqualTo(GroupActivity.SOMETIMES);
+        assertThat(result.examCount()).isEqualTo(ExamCount.ONE);
+        assertThat(result.assignmentFrequency()).isEqualTo(Frequency.LOW);
+        assertThat(result.quizFrequency()).isEqualTo(Frequency.LOW);
     }
 
     private void stubExistingCourseAndProfessor() {

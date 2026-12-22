@@ -22,6 +22,8 @@ import com.inu.jeongbobada.global.file.FileStorage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -154,6 +156,20 @@ class CourseReviewCreateIntegrationTest {
             .getFirst();
         assertThat(review.getAcademicYear()).isEqualTo(AcademicYear.YEAR_2026);
         assertThat(review.getSemester()).isEqualTo(Semester.FIRST);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Semester.class, names = {"SUMMER", "WINTER"})
+    void 수강연도_2027년과_계절학기를_저장하고_조회한다(Semester term) throws Exception {
+        String body = VALID_BODY.formatted(professor.getProfessorId())
+            .replace("YEAR_2026", "YEAR_2027")
+            .replace("FIRST", term.name());
+        createReview(login(), body).andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/courses/{courseId}/reviews", course.getCourseId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.data[0].academicYear").value("YEAR_2027"))
+            .andExpect(jsonPath("$.data[0].semester").value(term.name()));
     }
 
     // 수강 시기는 후기 정보일 뿐 중복 기준이 아니므로, 학기가 달라도 같은 과목·교수에는 한 번만 작성한다.
