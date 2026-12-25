@@ -22,6 +22,10 @@ spring:
           auth: true
           starttls:
             enable: true
+          # 기본값은 제한이 없어서, 메일 서버에 연결되지 않으면 요청이 몇 분씩 멈춘다(포트가 막힌 환경 등). 5초 안에 실패시킨다
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   # 파일 업로드 크기 한도(서버 전체). Spring 기본값이 1MB라 반드시 올려야 한다. 가장 큰 학습자료(20MB, #187)에 맞추고,
   # API별 한도(가입 서류 10MB 등)는 FileStorage가 따로 검사한다.
   # request는 파일 + 나머지 폼 필드라 조금 더 크게 둔다
@@ -74,3 +78,9 @@ springdoc:
   swagger-ui:
     # Authorize 버튼에 넣은 토큰을 새로고침해도 유지 (매번 다시 넣는 거 방지)
     persist-authorization: true
+
+management:
+  health:
+    mail:
+      # 메일 설정이 비어 있어도 서버는 정상이라(메일 발송만 실패) SMTP 연결 여부를 health 상태에 넣지 않는다
+      enabled: false
