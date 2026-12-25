@@ -70,6 +70,9 @@ CourseReview (후기 작성 당시 수강 정보)
 
 ## 구현 상태
 
+- [x] 홈 인기 강의는 활성 개설 과목·교수 조합별로 후기 5개 이상을 집계한다. 평균 평점, 후기 수 내림차순과 과목명·과목 ID·교수 ID 오름차순으로 최대 4개를 반환한다. 개설 행이 여러 개면 가장 작은 활성 개설 ID의 학점과 이수 구분을 사용한다.
+- 서버 인스턴스별로 결과를 1시간 캐시하며 후기 작성·수정·삭제 커밋 후 비운다. 더보기는 기존 평점순 목록을 사용한다.
+
 - [x] `Course` / `CourseOffering` 엔티티 분리
 - [x] `CourseRepository`, `CourseOfferingRepository`
 - [x] `GET /api/courses`, `GET /api/courses/{courseId}` — 새 구조로 마이그레이션, 로컬에서 응답 확인 완료

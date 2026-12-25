@@ -358,4 +358,38 @@ class CourseKeywordSearchIntegrationTest {
             GradingType.GENEROUS
         );
     }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void 인기강의는_교수별_평균과_후기수로_상위_네개를_선정한다() {
+        // 같은 과목을 여섯 교수가 담당한다. 한 교수의 추가 학기 개설은 후기 수에 영향을 주면 안 된다.
+        List<User> users = java.util.stream.IntStream.range(0, 6)
+            .mapToObj(i -> userRepository.save(User.create("p" + uniqueSuffix + i, "pw",
+                "p" + professorSuffix + i, "학과", "p" + uniqueSuffix + i + "@example.com", "doc")))
+            .toList();
+        var teachers = new java.util.ArrayList<Professor>();
+        int[] counts = {5, 6, 5, 5, 5, 4};
+        Rating[] ratings = {Rating.FOUR, Rating.FOUR, Rating.FIVE, Rating.THREE, Rating.ONE, Rating.FIVE};
+        for (int i = 0; i < counts.length; i++) {
+            var teacher = professorRepository.save(new Professor(null, "인기교수" + i,
+                "소개", null, null, null, null));
+            teachers.add(teacher);
+            courseOfferingRepository.save(new CourseOffering(course, teacher, 2026, Semester.FIRST,
+                Grade.SECOND, Credits.THIRD, "월1", CourseType.MAJOR_CORE, EvaluationType.RELATIVE, IsOnline.OFFLINE));
+            if (i == 5) {
+                courseOfferingRepository.save(new CourseOffering(course, teacher, 2026, Semester.SECOND,
+                    Grade.SECOND, Credits.THIRD, "월1", CourseType.MAJOR_CORE, EvaluationType.RELATIVE, IsOnline.OFFLINE));
+            }
+            for (int j = 0; j < counts[i]; j++) {
+                courseReviewRepository.save(new CourseReview(users.get(j), course, teacher,
+                    AcademicYear.YEAR_2026, Semester.FIRST, ratings[i], "인기 강의 집계 테스트를 위한 충분히 긴 후기입니다.",
+                    GroupActivity.NONE, Attendance.NONE, ExamCount.ZERO, Frequency.NONE, Frequency.NONE, GradingType.NORMAL));
+            }
+        }
+        var result = courseOfferingRepository.findPopularCourses(org.springframework.data.domain.PageRequest.of(0, 4));
+        org.assertj.core.api.Assertions.assertThat(result)
+            .extracting(com.inu.jeongbobada.domain.course.dto.response.PopularCourseResDto::professorId)
+            .containsExactly(teachers.get(2).getProfessorId(), teachers.get(1).getProfessorId(),
+                teachers.get(0).getProfessorId(), teachers.get(3).getProfessorId());
+    }
 }

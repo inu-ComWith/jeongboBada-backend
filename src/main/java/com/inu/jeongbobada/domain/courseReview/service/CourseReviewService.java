@@ -28,6 +28,7 @@ import com.inu.jeongbobada.global.exception.BusinessException;
 import com.inu.jeongbobada.global.exception.code.GlobalErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.EnumMap;
 import java.util.List;
@@ -51,6 +52,7 @@ public class CourseReviewService {
     private final CourseOfferingRepository courseOfferingRepository;
     private final ProfessorRepository professorRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher events;
 
     @Transactional
     public String createReview(Long userId, Long courseId, ReviewCreateReqDto request) {
@@ -102,6 +104,7 @@ public class CourseReviewService {
 
         // 후기를 DB에 저장
         courseReviewRepository.save(review);
+        events.publishEvent(new CourseReviewsChanged());
         return "과목 후기가 등록되었습니다.";
     }
 
@@ -116,6 +119,7 @@ public class CourseReviewService {
         }
 
         courseReviewRepository.delete(review);
+        events.publishEvent(new CourseReviewsChanged());
         return "과목 후기가 삭제되었습니다.";
     }
 
@@ -140,6 +144,7 @@ public class CourseReviewService {
             request.gradingType()
         );
 
+        events.publishEvent(new CourseReviewsChanged());
         return "과목 후기가 수정되었습니다.";
     }
 

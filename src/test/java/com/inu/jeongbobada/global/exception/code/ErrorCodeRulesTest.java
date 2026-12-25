@@ -140,8 +140,18 @@ class ErrorCodeRulesTest {
         });
     }
 
+    @Test
+    void 줄바꿈이_달라도_에러_코드_섹션만_읽는다() {
+        String section = "\n## 에러 코드\n| 404 | `USER_NOT_FOUND` | 설명 |";
+        String doc = "# API\n" + section + "\n## 다음 섹션\n다른 표";
+
+        assertThat(errorCodeSection(doc)).isEqualTo(section);
+        assertThat(errorCodeSection(doc.replace("\n", "\r\n"))).isEqualTo(section);
+    }
+
     // "## 에러 코드"부터 다음 "## " 제목 전까지만 — 문서의 다른 표(토큰 401 처리 표 등)를 잘못 읽지 않도록
     private static String errorCodeSection(String doc) {
+        doc = doc.replace("\r\n", "\n");
         int start = doc.indexOf("\n" + ERROR_SECTION_HEADING + "\n");
         assertThat(start).as("docs/api-spec.md에 \"%s\" 섹션이 없음", ERROR_SECTION_HEADING).isGreaterThanOrEqualTo(0);
         int end = doc.indexOf("\n## ", start + 1);

@@ -412,6 +412,36 @@ class CourseReviewCreateIntegrationTest {
             .content(body));
     }
 
+    @Test
+    void 인기강의는_후기_작성_수정_삭제_직후_갱신된다() throws Exception {
+        String body = VALID_BODY.formatted(professor.getProfessorId());
+        for (int i = 0; i < 4; i++) {
+            createReview(login(signupAdditionalUser()), body).andExpect(status().isOk());
+        }
+        String path = "/api/courses/popular";
+        String card = "$.data[?(@.courseId == " + course.getCourseId() + ")]";
+        mockMvc.perform(get(path)).andExpect(status().isOk()).andExpect(jsonPath(card).isEmpty());
+
+        String token = login();
+        createReview(token, body).andExpect(status().isOk());
+        mockMvc.perform(get(path)).andExpect(status().isOk())
+            .andExpect(jsonPath(card + ".professorId").value(org.hamcrest.Matchers.contains(professor.getProfessorId().intValue())))
+            .andExpect(jsonPath(card + ".averageRating").value(org.hamcrest.Matchers.contains(4.0)));
+
+        Long ownerId = userRepository.findByStudentId(studentId).orElseThrow().getUserId();
+        Long reviewId = courseReviewRepository.findAllByCourse_CourseIdAndProfessor_ProfessorId(
+                course.getCourseId(), professor.getProfessorId()).stream()
+            .filter(r -> r.getUser().getUserId().equals(ownerId)).findFirst().orElseThrow().getReviewId();
+        updateReview(token, reviewId, VALID_UPDATE_BODY).andExpect(status().isOk());
+        mockMvc.perform(get(path)).andExpect(status().isOk())
+            .andExpect(jsonPath(card + ".averageRating").value(org.hamcrest.Matchers.contains(4.2)));
+
+        mockMvc.perform(delete("/api/courses/{id}/reviews/{rid}", course.getCourseId(), reviewId)
+                .header("Authorization", "Bearer " + token)).andExpect(status().isOk());
+        mockMvc.perform(get(path)).andExpect(status().isOk()).andExpect(jsonPath(card).isEmpty());
+        mockMvc.perform(get(path).param("limit", "5")).andExpect(status().isBadRequest());
+    }
+
     private ResultActions updateReview(String accessToken, Long reviewId, String body) throws Exception {
         return mockMvc.perform(put("/api/courses/{courseId}/reviews/{reviewId}",
                 course.getCourseId(), reviewId)
