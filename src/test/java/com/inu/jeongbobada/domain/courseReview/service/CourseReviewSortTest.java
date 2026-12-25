@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -21,7 +22,8 @@ class CourseReviewSortTest {
     private final CourseReviewRepository reviews = mock(CourseReviewRepository.class);
     private final CourseRepository courses = mock(CourseRepository.class);
     private final CourseReviewService service = new CourseReviewService(
-        reviews, courses, mock(CourseOfferingRepository.class), mock(ProfessorRepository.class), mock(UserRepository.class));
+        reviews, courses, mock(CourseOfferingRepository.class), mock(ProfessorRepository.class), mock(UserRepository.class),
+        mock(ApplicationEventPublisher.class));
 
     // 각 선택이 해당 조회만 실행하고, Repository 결과의 순서를 그대로 보존하는지 확인합니다.
     @ParameterizedTest

@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import com.inu.jeongbobada.domain.course.dto.response.CourseDetailResDto;
 import com.inu.jeongbobada.domain.course.service.CourseService;
+import com.inu.jeongbobada.domain.course.service.PopularCourseService;
+import com.inu.jeongbobada.domain.course.dto.response.PopularCourseResDto;
+import java.util.List;
 import com.inu.jeongbobada.global.common.ApiResponse;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +21,14 @@ public class CourseController {
 
 
     private final CourseService courseService;
+    private final PopularCourseService popularCourseService;
+
+    @GetMapping("/popular")
+    public ResponseEntity<ApiResponse<List<PopularCourseResDto>>> getPopularCourses(
+        @RequestParam(defaultValue = "4") @Min(1) @Max(4) int limit
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(popularCourseService.getPopularCourses(limit)));
+    }
 
 
     // 과목 목록 조회

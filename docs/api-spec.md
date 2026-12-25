@@ -92,6 +92,12 @@
 | GET | /api/courses/{courseId}/reviews | 수업 후기 조회 | Query: `sort` (`LATEST` 기본, `RECOMMENDED`, `RATING`) | 200 <br/> { "success": true, "data": [{ <br/> "reviewId": 1, "rating": "FOUR", "content": "...", <br/> "academicYear": "YEAR_2026", "semester": "FIRST", <br/> "updatedAt": "...", "createdAt": "..." <br/>}] } | 구현완료 |
 | GET | /api/courses/{courseId}/reviews/summary | 교수별 후기 요약 조회 | Query: `professorId` (필수) | 200 <br/> { "success": true, "data": { <br/> "reviewCount": 5, "summaryAvailable": true, "minimumReviewCount": 3, <br/> "averageRating": 4.2, <br/> "gradingTypeAverage": 3.8, "gradingType": "GENEROUS", <br/> "groupActivityAverage": 1.2, "groupActivity": "SOMETIMES", <br/> "examCountAverage": 1.6, "examCount": "TWO", <br/> "assignmentFrequencyAverage": 2.4, "assignmentFrequency": "NORMAL", <br/> "quizFrequencyAverage": 1.2, "quizFrequency": "LOW", <br/> "attendance": "ELECTRONIC" <br/>} } <br/> 후기 3개 미만이면 `summaryAvailable=false`와 요약 필드 `null`. 출결 최빈값 동률이면 한글 표시명의 가나다순으로 선택 | 구현완료 |
 
+홈 인기 강의는 공개 API `GET /api/courses/popular?limit=4`로 조회한다. `limit`은 기본 4, 허용 범위 1~4이며 범위를 벗어나면 400이다. 활성 과목·교수 조합 중 후기 5개 이상을 평균 평점순, 동점이면 후기 수순으로 반환한다. 조건을 만족하는 강의가 없으면 200과 빈 배열을 반환한다.
+
+```json
+{"success":true,"data":[{"courseId":1,"professorId":2,"courseName":"자료구조","credits":"THIRD","courseType":"MAJOR_CORE","averageRating":4.8}]}
+```
+
 ## 3-1. 학습자료 (material)
 강의 상세의 "학습자료" 탭 (와이어프레임 10번, #187). **모든 API가 로그인 필요**하다 (조회 포함).
 

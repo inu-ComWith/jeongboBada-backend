@@ -15,6 +15,7 @@ import com.inu.jeongbobada.domain.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,7 +28,8 @@ class CourseReviewSummaryTest {
     private final CourseRepository courses = mock(CourseRepository.class);
     private final ProfessorRepository professors = mock(ProfessorRepository.class);
     private final CourseReviewService service = new CourseReviewService(
-        reviews, courses, mock(CourseOfferingRepository.class), professors, mock(UserRepository.class));
+        reviews, courses, mock(CourseOfferingRepository.class), professors, mock(UserRepository.class),
+        mock(ApplicationEventPublisher.class));
 
     @Test
     void 후기_3개_미만이면_요약을_노출하지_않는다() {

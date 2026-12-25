@@ -1,6 +1,7 @@
 package com.inu.jeongbobada.domain.course.repository;
 
 import com.inu.jeongbobada.domain.course.entity.CourseOffering;
+import com.inu.jeongbobada.domain.course.dto.response.PopularCourseResDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -10,6 +11,24 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface CourseOfferingRepository extends JpaRepository<CourseOffering, Long> {
+
+    @Query("""
+        select new com.inu.jeongbobada.domain.course.dto.response.PopularCourseResDto(
+            c.courseId, p.professorId, c.courseName, o.credits, o.courseType,
+            avg(case r.rating when ONE then 1 when TWO then 2 when THREE then 3
+                     when FOUR then 4 when FIVE then 5 end))
+        from CourseOffering o join o.course c join o.professor p
+        join CourseReview r on r.course = c and r.professor = p
+        where o.active = true and o.courseOfferingId = (
+            select min(a.courseOfferingId) from CourseOffering a
+            where a.active = true and a.course = c and a.professor = p)
+        group by c.courseId, p.professorId, c.courseName, o.credits, o.courseType
+        having count(r) >= 5
+        order by avg(case r.rating when ONE then 1 when TWO then 2 when THREE then 3
+                     when FOUR then 4 when FIVE then 5 end) desc,
+                 count(r) desc, collate(c.courseName as ucs_basic), c.courseId, p.professorId
+        """)
+    List<PopularCourseResDto> findPopularCourses(Pageable pageable);
 
     @Query(
         value = """
